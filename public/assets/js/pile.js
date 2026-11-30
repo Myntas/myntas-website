@@ -19,6 +19,8 @@ async function init() {
 
   const scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  // after a GPU reset three.js restores the context; the reflections are rebuilt so the glass looks the same
+  canvas.addEventListener('webglcontextrestored', () => { scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; draw(); });
   const key = new THREE.DirectionalLight(0xfff0d2, 2.8); key.position.set(300, 400, 500); scene.add(key);
   const fill = new THREE.DirectionalLight(0xffe6b8, 1.0); fill.position.set(-200, 50, 800); scene.add(fill);
   scene.add(new THREE.HemisphereLight(0xfff8ec, 0x6b5434, 0.6));
@@ -146,4 +148,12 @@ async function init() {
   for (const name of ['pointerleave', 'pointercancel', 'pointerup']) canvas.addEventListener(name, ev => { if (name !== 'pointerup' || ev.pointerType !== 'mouse') pointer.on = false; });
 }
 
-if (canvas) init().catch(e => console.error(e));
+// the heap opens its own WebGL context only when it is about to come into view, so the page keeps a single context
+// for the 3D story at load (browsers limit how many are open across all tabs)
+if (canvas) {
+  const near = new IntersectionObserver(es => {
+    if (!es.some(x => x.isIntersecting)) return;
+    near.disconnect(); init().catch(e => console.error(e));
+  }, { rootMargin: '900px 0px' });
+  near.observe(canvas);
+}
