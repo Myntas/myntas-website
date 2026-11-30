@@ -24,6 +24,7 @@ The header and footer are repeated in every HTML page: change them in all pages 
 ## Languages
 
 - Italian is the main language. English pages live under `public/en/` with the same path (`/aurea/` → `/en/aurea/`). Every page except 404 has an English version (`en/index.html`, `en/aurea/`, `en/proprietari/`, `en/privacy/`, `en/cookie/`).
+- Language by country (Pages Functions `functions/index.js`, `functions/<page>/index.js`, `functions/en/.../index.js`, all calling `functions/_lib/lang.js`): on the pages that exist in both languages, visitors from Italy (and San Marino, Vatican) get the Italian page and everyone else the English one, with a 302, but only when they arrive from outside the site (no referrer or a non-myntas one), so a click on the IT/EN switcher is always respected. Search engines and link-preview bots are never redirected (both languages stay indexed through hreflang). No cookie is used. Add a route file when you add a translated pair.
 - The IT/EN switcher is the `.lang` group at the right end of the header. Its IT link points to the Italian page itself; the EN link points to the page's English version, or to `/en/` while that does not exist yet. Below 420px it shows only the other language.
 - When you add or change copy on a page that has an English version, update both. Every page has an English version; English forms and footers link to `/en/privacy/` and `/en/cookie/`.
 - Translated pairs carry `hreflang` alternates; add them to each new pair and add new English URLs to `sitemap.xml`.
