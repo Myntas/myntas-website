@@ -1,7 +1,6 @@
-# STAGING: keeps the test address out of search engines.
-# At launch replace with:
-#   User-agent: *
-#   Allow: /
-#   Sitemap: https://www.myntas.com/sitemap.xml
+# myntas.com is open to search engines. /api/ holds the form endpoints; card share pages carry noindex.
 User-agent: *
-Disallow: /
+Allow: /
+Disallow: /api/
+
+Sitemap: https://www.myntas.com/sitemap.xml
