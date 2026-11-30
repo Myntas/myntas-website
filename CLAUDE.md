@@ -52,4 +52,4 @@ The header and footer are repeated in every HTML page: change them in all pages 
 4. "Trusted by" is removed; written permission from Nova Ventures ("Powered by"; logo is the official SVG, `partners/nova-ventures-logo.svg`, cropped and with styles inlined as attributes for the CSP).
 5. `/api/lead` saving to Notion: set `NOTION_TOKEN` in the Pages project and connect the integration to the database.
 6. "Accedi" pointing at the app subdomain once the app is live (today it opens the waitlist page /join).
-7. Remove `<meta name="robots" content="noindex, nofollow">` from every page and replace `robots.txt` with the launch version noted inside it.
+7. Done: pages are indexable (`index, follow`; only 404, `/join/confirmed/` and the card share pages keep noindex), `robots.txt` allows all but `/api/`, `sitemap.xml` lists every page with hreflang alternates and `/join/`. SEO: page titles and descriptions per page, Open Graph and Twitter tags with `og-myntas-it.jpg` / `og-myntas-en.jpg`, favicon.ico + PNG icons, Organization and WebSite JSON-LD on the two home pages. Next: verify the domain in Google Search Console and submit the sitemap.
