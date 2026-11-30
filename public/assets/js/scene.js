@@ -11,22 +11,39 @@ import { mergeGeometries } from '/assets/vendor/three/addons/BufferGeometryUtils
 const PAGE = document.body.dataset.page;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// resilience: a slow or failed load never leaves the stage waiting forever, and a busy GPU gets a second chance
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const timeout = (p, ms, fallback) => Promise.race([p, wait(ms).then(() => fallback)]);
 async function loadImage(src) {
   const img = new Image();
   img.src = src;
-  try { await img.decode(); } catch (e) { /* render without the skyline */ }
+  try { await timeout(img.decode(), 6000); } catch (e) { /* render without the skyline */ }
   return img;
+}
+async function fetchText(src) {
+  for (let i = 0; i < 3; i++) {
+    try { const r = await timeout(fetch(src), 6000, null); if (r && r.ok) return await r.text(); } catch (e) { /* try again */ }
+    await wait(600);
+  }
+  throw new Error(`could not load ${src}`);
+}
+// the browser can refuse a WebGL context for a moment (GPU busy, too many contexts open): try a few times
+async function makeRenderer(canvas) {
+  for (let i = 0; i < 3; i++) {
+    try { return new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { await wait(800); }
+  }
+  return null;
 }
 
 async function init() {
   const canvas = document.getElementById('scene');
   if (!canvas) return;
-  let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { noScene(); return; }
+  const renderer = await makeRenderer(canvas);
+  if (!renderer) { noScene(); return; }
 
   const [skyImg, svgText] = await Promise.all([
     loadImage('/assets/img/skyline.jpg'),
-    fetch('/assets/img/logo.svg').then(r => r.text())
+    fetchText('/assets/img/logo.svg')
   ]);
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -37,8 +54,8 @@ async function init() {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0xf7f1e5);
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  const envMap = () => new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envMap();
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
   camera.position.set(0, 0, 8);
@@ -263,7 +280,7 @@ async function init() {
   const clock = new THREE.Clock();
   const P = targets();
   let first = true, last = performance.now();
-  function frame(now) {
+  function draw(now) {
     now = now || performance.now();
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     const time = clock.getElapsedTime();
@@ -316,11 +333,32 @@ async function init() {
     if (tokens.visible) tokens.instanceMatrix.needsUpdate = true;
     renderer.render(scene, camera);
     if (first) { first = false; document.documentElement.classList.add('webgl'); }
+  }
+  // the loop survives a bad frame: an error is logged and the next frame still comes
+  function frame(now) {
+    if (!lost) { try { draw(now); } catch (e) { console.error(e); } }
     requestAnimationFrame(frame);
   }
+  // the GPU can drop the context (driver reset, too many tabs with 3D). three.js asks the browser to give it back;
+  // meanwhile the flat logo shows, and once restored the reflections and skyline are rebuilt and the stage comes back
+  let lost = false, lostTimer = 0;
+  canvas.addEventListener('webglcontextlost', () => {
+    lost = true;
+    lostTimer = setTimeout(() => { document.documentElement.classList.remove('webgl'); noScene(); }, 1500);
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    clearTimeout(lostTimer);
+    scene.environment = envMap(); skyTex.needsUpdate = true;
+    document.documentElement.classList.remove('no3d'); document.documentElement.classList.add('webgl');
+    lost = false;
+  });
   requestAnimationFrame(frame);
 }
 
 // no WebGL or a failed start: show the flat logo straight away instead of waiting for the CSS timeout
 function noScene() { document.documentElement.classList.add('no3d'); }
-if (!reduce && ['home', 'proprietari'].includes(PAGE)) init().catch(e => { noScene(); console.error(e); });
+if (!reduce && ['home', 'proprietari'].includes(PAGE)) {
+  init().catch(e => { noScene(); console.error(e); });
+  // back/forward cache: a page brought back from memory can come with a frozen or lost 3D context, so load it fresh
+  window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+}
