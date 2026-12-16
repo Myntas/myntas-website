@@ -151,9 +151,11 @@ export const COPY = {
     eyebrow: 'Waitlist',
     headline: 'Real estate, <em>shared.</em>',
     lead: 'Myntas splits income-producing property into digital shares. Join the waitlist and be the first to know when we open.',
-    // waitlist perks: early access to the platform and a thank-you gift, never a financial benefit or priority to invest
-    perksTitle: 'What you get',
-    perks: '<li>Early access to Myntas</li><li>A first look at the first property</li><li>A gift for our founding members</li>',
+    // waitlist perks: early access and the collector card, the same for everyone. Never a price, discount or other
+    // financial benefit, and nothing tied to the card's rarity (any launch benefit is announced with the offering documents)
+    perksTitle: 'For our first 1,000 founding members',
+    perks: '<li>Early access when the Myntas platform opens</li><li>A first look at the first property</li><li>Your numbered founding collector card</li>',
+    perksNote: 'More founding-member benefits will be announced before launch.',
 
     formTitle: 'Join the waitlist',
     formIntro: 'It takes 20 seconds.',
@@ -191,7 +193,7 @@ export const COPY = {
     errServer: 'Something went wrong. Please try again or write to info@myntas.com.',
 
     thanksTitle: 'You\'re on the list.',
-    thanksPerks: 'Your early access and founding member gift are saved. We will be in touch.',
+    thanksPerks: 'You are a founding member: your early access is saved. More benefits will be announced before launch.',
     thanksText: 'Check your inbox and confirm your email to finish signing up.',
     thanksTextSaved: 'Thanks for joining. We will write to you soon.',
     thanksTextTest: 'Thanks for trying it. This is a preview, so nothing was saved and no email will arrive.',
