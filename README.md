@@ -60,6 +60,9 @@ Ready-made codes are in `docs/join-qr/` (`web`, `sf-fellowship`, `nova-demo-day`
 
 ### Collector cards (signup reward)
 
+Only the first 1,000 signups (founding members) get a card: `/api/join` counts the Waitlist rows in Notion, writes
+`Founding` and `Founding #`, and answers `founding` / `number` to the page. Later signups are saved without a card.
+
 After signup each person gets a collector card: one of the 109 places in `public/join/copy.js` (`CONFIG.landmarks`,
 of three types: landmarks, legends, frontier), picked from their email, so the same person always gets the same card.
 Five rarities, each with its odds and its own numbered run (`CONFIG.rarities`): Common 50% (1000 pieces), Uncommon 25% (500),

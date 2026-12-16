@@ -128,7 +128,10 @@ function renderForm() {
     else try {
       const res = await fetch('/api/join', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
       ok = res.ok;
-      if (ok) data.confirmEmail = !!(await res.clone().json().catch(() => ({}))).email;
+      if (ok) { // founding: one of the first 1,000 signups (they get the card); number: their place among them
+        const j = await res.clone().json().catch(() => ({}));
+        data.confirmEmail = !!j.email; data.founding = j.founding !== false; data.number = j.number || null;
+      }
       if (!ok && (await res.json().catch(() => ({}))).error === 'captcha') { err.textContent = T.errCaptcha; window.turnstile?.reset(); captcha = ''; }
       else if (!ok) err.textContent = T.errServer;
     } catch (x) { err.textContent = T.errServer; }
@@ -141,9 +144,8 @@ function renderForm() {
 
 function thanks(data) {
   const box = document.getElementById('joinBox');
-  box.innerHTML = `<div class="join-thanks" role="status" tabindex="-1">
-    <h2>${esc(T.thanksTitle)}</h2><p>${esc(CONFIG.testMode ? T.thanksTextTest : data.confirmEmail ? T.thanksText : T.thanksTextSaved)}</p><p class="jperk-note">${esc(T.thanksPerks)}</p>
-    <div class="jcard-wrap sealed" id="cardWrap"><h3>${esc(T.cardTitle)}</h3>
+  const full = data.founding === false; // the 1,000 founding spots are taken: on the waitlist, no card
+  const cardHtml = `<div class="jcard-wrap sealed" id="cardWrap"><h3>${esc(T.cardTitle)}</h3>
       <button type="button" class="btn primary jreveal-btn" id="revealBtn">${esc(T.revealBtn)}</button>
       <div class="jstage">
         <button type="button" class="jtoken" id="token" aria-label="${esc(T.revealBtn)}"><img src="/assets/img/join-token-glass.webp" alt="" width="471" height="522"><canvas></canvas></button>
@@ -152,7 +154,10 @@ function thanks(data) {
           <span class="jcard-face jcard-back" id="cardBack"><img src="/assets/img/logo.svg" alt=""><span class="jcard-glare"></span></span>
         </span></span></button>
       </div>
-      <p class="jcard-note">${esc(T.cardDisclaimer)}</p><div class="join-links" id="cardActions"></div><div class="jshares" id="cardShare"></div></div>
+      <p class="jcard-note">${esc(T.cardDisclaimer)}</p><div class="join-links" id="cardActions"></div><div class="jshares" id="cardShare"></div></div>`;
+  box.innerHTML = `<div class="join-thanks" role="status" tabindex="-1">
+    <h2>${esc(T.thanksTitle)}</h2><p>${esc(CONFIG.testMode ? T.thanksTextTest : data.confirmEmail ? T.thanksText : T.thanksTextSaved)}</p><p class="jperk-note">${esc(full ? T.thanksFull : data.number ? T.thanksPerksNumber.replace('{n}', data.number) : T.thanksPerks)}</p>
+    ${full ? '' : cardHtml}
     <h3>${esc(T.thanksVideoTitle)}</h3><figure class="join-media" id="fullVideo"></figure>
     <div class="join-links join-out">${links()}</div></div>`;
   video(document.getElementById('fullVideo'), CONFIG.video.full, { title: T.thanksVideoTitle });
@@ -160,6 +165,7 @@ function thanks(data) {
   if (teaser) teaser.hidden = true;
   box.firstElementChild.focus({ preventScroll: true });
   box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  if (full) return;
   sealed();
   showCard(data).catch(e => console.error(e));
 }
