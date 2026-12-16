@@ -194,6 +194,8 @@ export const COPY = {
 
     thanksTitle: 'You\'re on the list.',
     thanksPerks: 'You are a founding member: your early access is saved. More benefits will be announced before launch.',
+    thanksPerksNumber: 'You are founding member #{n} of 1,000: your early access is saved. More benefits will be announced before launch.',
+    thanksFull: 'All 1,000 founding member spots are taken, but you are on the waitlist. We will let you know when Myntas opens.',
     thanksText: 'Check your inbox and confirm your email to finish signing up.',
     thanksTextSaved: 'Thanks for joining. We will write to you soon.',
     thanksTextTest: 'Thanks for trying it. This is a preview, so nothing was saved and no email will arrive.',
