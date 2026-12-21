@@ -13,7 +13,9 @@ export const CONFIG = {
   video: {
     // self-hosted MP4 files under /assets/video/ (the site's CSP allows only its own files). null = not ready yet.
     full: '/assets/video/myntas-intro-v1.mp4', // the Myntas intro (with sound), next to the form, after signup and on the confirmation page
-    poster: '/assets/img/myntas-intro-poster-v1.jpg'
+    poster: '/assets/img/myntas-intro-poster-v1.jpg',
+    waitlist: '/assets/video/myntas-intro-waitlist-v1.mp4', // "Myntas - Intro Waitlist" (54 s): the "Learn about Myntas" button on the landing
+    waitlistPoster: '/assets/img/myntas-intro-waitlist-poster-v1.jpg'
   },
   links: {
     website: 'https://www.myntas.com/en/',
@@ -151,6 +153,9 @@ export const COPY = {
     eyebrow: 'Waitlist',
     headline: 'Real estate, <em>shared.</em>',
     lead: 'Myntas splits income-producing property into digital shares. Join the waitlist and be the first to know when we open.',
+    landingLead: 'Income-producing property, split into digital shares.',
+    btnLearn: 'Learn about Myntas',
+    btnJoin: 'Join the waitlist',
     // waitlist perks: early access and the collector card, the same for everyone. Never a price, discount or other
     // financial benefit, and nothing tied to the card's rarity (any launch benefit is announced with the offering documents)
     perksTitle: 'For our first 1,000 founding members',

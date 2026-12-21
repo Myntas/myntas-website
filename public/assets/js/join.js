@@ -1,4 +1,5 @@
-// /join waitlist page and /join/confirmed: renders the copy from /join/copy.js, shows the fields for the chosen role,
+// /join waitlist page and /join/confirmed: renders the copy from /join/copy.js, the landing (looping 3D story, video
+// and form dialogs), shows the fields for the chosen role,
 // posts to /api/join (functions/api/join.js, which writes the contact to Brevo with double opt-in) and swaps the form
 // for the thank-you state with the Myntas intro video. ?src=<event> tags the signup with the event it came from.
 import { COPY, CONFIG } from '/join/copy.js';
@@ -20,14 +21,14 @@ for (const el of document.querySelectorAll('[data-c]')) el.innerHTML = T[el.data
 for (const el of document.querySelectorAll('[data-href]')) el.href = CONFIG.links[el.dataset.href];
 
 // the intro video: a player with sound and controls, behind a big play button over the poster
-function video(fig, file, { title = '' } = {}) {
+function video(fig, file, { title = '', poster = CONFIG.video.poster } = {}) {
   if (!fig) return;
   if (!file) {
     fig.innerHTML = `<img src="${CONFIG.video.poster}" alt="" width="640" height="640" loading="lazy"><figcaption>${esc(T.videoSoon)}</figcaption>`;
     fig.classList.add('is-poster');
     return;
   }
-  fig.innerHTML = `<video src="${file}" poster="${CONFIG.video.poster}" playsinline preload="metadata" aria-label="${esc(title)}"></video>
+  fig.innerHTML = `<video src="${file}" poster="${poster}" playsinline preload="metadata" aria-label="${esc(title)}"></video>
     <button type="button" class="jplay" aria-label="${esc(T.videoPlay)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>`;
   const v = fig.querySelector('video'), b = fig.querySelector('.jplay');
   b.addEventListener('click', () => { v.controls = true; v.muted = false; v.play().catch(() => {}); });
@@ -43,8 +44,50 @@ if (document.body.dataset.view === 'confirmed') {
   document.getElementById('joinLinks').innerHTML = links();
   video(document.getElementById('fullVideo'), CONFIG.video.full, { title: T.thanksVideoTitle });
 } else {
-  video(document.getElementById('teaser'), CONFIG.video.full, { title: T.thanksVideoTitle });
   renderForm();
+  landing();
+}
+
+// landing: the token story on a loop, a "Learn about Myntas" button that plays the intro video and a "Join the
+// waitlist" button that opens the form in a sheet. Sheet and video are dialogs with their own history entry, so the
+// phone's back gesture closes them. The 3D pauses while either is open. #join opens the form straight away.
+function landing() {
+  const sheet = document.getElementById('joinSheet'), vbox = document.getElementById('videoBox'), canvas = document.getElementById('stage');
+  if (!sheet || !vbox) return;
+  let stage = null;
+  if (canvas && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const top = document.querySelector('.jl-top'), title = document.querySelector('.jl-title');
+    const area = () => { const c = canvas.getBoundingClientRect(); return { top: top.getBoundingClientRect().bottom - c.top + 12, bottom: title.getBoundingClientRect().top - c.top - 12 }; };
+    import('/assets/js/join-stage.js').then(m => m.mountStage(canvas, area)).then(s => { stage = s; if (open) s.pause(); })
+      .catch(e => { console.error(e); document.documentElement.classList.add('no3d'); });
+  } else document.documentElement.classList.add('no3d');
+  let open = null;
+  const show = (el, push = true) => {
+    if (open && open !== el) hide(open, false);
+    open = el; el.hidden = false; document.body.classList.add('jl-locked'); stage?.pause();
+    requestAnimationFrame(() => el.classList.add('in'));
+    if (push) history.pushState({ jl: el.id }, '', el === sheet ? '#join' : '#video');
+    if (el === vbox) {
+      const fig = document.getElementById('introVideo');
+      if (!fig.firstChild) video(fig, CONFIG.video.waitlist || CONFIG.video.full, { title: T.btnLearn, poster: CONFIG.video.waitlistPoster || CONFIG.video.poster });
+      fig.querySelector('.jplay')?.click(); // started by the tap, so it can play with sound
+      vbox.querySelector('.jl-close').focus();
+    } else { sheet.scrollTop = 0; sheet.querySelector('.jl-sheet-in').focus({ preventScroll: true }); } // no keyboard popping up on phones before they read
+  };
+  const hide = (el, back = true) => {
+    el.classList.remove('in'); el.hidden = true;
+    if (el === vbox) vbox.querySelector('video')?.pause();
+    if (open === el) { open = null; document.body.classList.remove('jl-locked'); stage?.resume(); }
+    if (back && history.state && history.state.jl === el.id) history.back();
+  };
+  document.getElementById('openJoin').addEventListener('click', () => show(sheet));
+  document.getElementById('openVideo').addEventListener('click', () => show(vbox));
+  document.getElementById('videoJoin').addEventListener('click', () => { hide(vbox, false); show(sheet, false); history.replaceState({ jl: sheet.id }, '', '#join'); });
+  for (const b of document.querySelectorAll('[data-close]')) b.addEventListener('click', () => hide(b.closest('[role=dialog]')));
+  for (const d of [sheet, vbox]) d.addEventListener('click', e => { if (e.target === d) hide(d); }); // tap outside the panel (desktop)
+  addEventListener('keydown', e => { if (e.key === 'Escape' && open) hide(open); });
+  addEventListener('popstate', () => { if (open && !(history.state && history.state.jl === open.id)) hide(open, false); });
+  if (location.hash === '#join') { history.replaceState({ jl: sheet.id }, '', '#join'); show(sheet, false); }
 }
 
 function countryOptions() {
