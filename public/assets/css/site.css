@@ -918,22 +918,18 @@ label.jmore { padding: 0; background: none; gap: 0.35rem; }
 .jl { position: relative; height: 100vh; height: 100svh; min-height: 540px; overflow: hidden; background: var(--cream) url(/assets/img/skyline.jpg) center bottom / cover no-repeat; }
 .jl-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.6s; }
 .jl-stage.ready { opacity: 1; }
-.jl-top { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; justify-content: center; padding: max(1rem, env(safe-area-inset-top)) 1rem 0; }
-.jl-brand img { display: block; width: 128px; height: auto; }
+.jl-top { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; justify-content: flex-start; padding: max(1.1rem, env(safe-area-inset-top)) 1.25rem 0; }
+.jl-brand img { display: block; width: 92px; height: auto; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .jl-fallback { position: absolute; left: 50%; top: 30%; width: min(52vw, 15rem); height: auto; translate: -50% -50%; opacity: 0; transition: opacity 0.5s; animation: jl-spin 3s linear infinite; pointer-events: none; }
 .no3d .jl-fallback { opacity: 1; }
 @keyframes jl-spin { from { transform: perspective(900px) rotateY(0deg); } to { transform: perspective(900px) rotateY(360deg); } }
-.jl-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; justify-items: center; gap: 0.6rem; padding: 2.5rem 1rem max(1rem, env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(rgba(247, 241, 229, 0), rgba(247, 241, 229, 0.92) 30%); }
-.jl-title { margin: 0; font-size: clamp(2rem, 1.4rem + 3vw, 3.4rem); line-height: 1.05; color: var(--brown); letter-spacing: -0.02em; }
-.jl-title em { color: var(--gold); }
-.jl-lead { margin: 0; max-width: 26rem; font-size: 1rem; line-height: 1.45; color: var(--text); }
-.jl-actions { display: grid; gap: 0.6rem; width: 100%; max-width: 26rem; margin-top: 0.4rem; }
+.jl-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; justify-items: center; padding: 1rem 1rem max(1.25rem, env(safe-area-inset-bottom)); }
+.jl-actions { display: grid; gap: 0.6rem; width: 100%; max-width: 26rem; }
 .jl-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; width: 100%; min-height: 3.5rem; padding: 0.9rem 1.4rem; border-radius: 999px; font-size: 1.0625rem; font-weight: 600; }
 .jl-learn { background: rgba(255, 253, 248, 0.85); border: 1.5px solid var(--brown); color: var(--brown); }
 .jl-learn svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
 .jl-learn:hover { background: var(--brown); color: var(--cream); }
-.jl-legal { margin: 0.3rem 0 0; max-width: 34rem; font-size: 0.6875rem; line-height: 1.4; color: var(--muted); }
-.jl-legal a { color: var(--gold-dark); }
 
 /* dialogs: on phones a full-screen sheet that slides up; on wider screens a centred panel over a dim backdrop */
 .jl-sheet, .jl-video { position: fixed; inset: 0; z-index: 50; background: var(--cream); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; transform: translateY(24px); opacity: 0; transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.25s; }
@@ -953,8 +949,9 @@ label.jmore { padding: 0; background: none; gap: 0.35rem; }
 .jl-video .join-media { width: 100%; max-width: 64rem; border: 0; border-radius: 1rem; }
 .jl-video .jl-btn { max-width: 22rem; }
 @media (min-width: 700px) {
-  .jl-brand img { width: 160px; }
-  .jl-bottom { padding-bottom: max(1.75rem, env(safe-area-inset-bottom)); }
+  .jl-brand img { width: 116px; }
+  .jl-top { padding: 1.5rem 2rem 0; }
+  .jl-bottom { padding-bottom: max(2.5rem, env(safe-area-inset-bottom)); }
   .jl-actions { grid-template-columns: 1fr 1fr; max-width: 36rem; }
   .jl-fallback { width: 16rem; top: 34%; }
   .jl-sheet { background: rgba(28, 21, 11, 0.55); display: grid; place-items: start center; padding: 4vh 1rem; box-sizing: border-box; }

@@ -1,5 +1,5 @@
-// /join landing: the home story on a loop, with no scrolling. The glass token spins, breaks into 55 small tokens,
-// they come together as the palazzo, the palazzo breaks back into tokens and they gather into the token again.
+// /join landing: the tokenization story on a loop, with no scrolling. The glass token spins and becomes the palazzo,
+// the palazzo is split into 55 small tokens, they come back together as the palazzo, and it folds back into the token.
 // Same token, glass, lights, skyline and palazzo as the home 3D stage (scene.js); the palazzo code is a copy of the
 // one there (keep both in step). mountStage(canvas) returns { pause, resume } so the page can stop it while the
 // form or the video is open.
@@ -117,7 +117,7 @@ export async function mountStage(canvas, area) {
   stage.add(coin, tokens, ...pieces.map(p => p.g));
   scene.add(stage);
 
-  // fit: the story (about 2.3 units wide, 2.1 high) fills the free band between the logo and the title, on any screen
+  // fit: the story (about 2.3 units wide, 2.1 high) fills the free band between the logo and the buttons, on any screen
   let W = 0, H = 0, narrow = false;
   function resize() {
     W = canvas.clientWidth; H = canvas.clientHeight;
@@ -137,52 +137,56 @@ export async function mountStage(canvas, area) {
   }
   resize();
   const ro = new ResizeObserver(resize); ro.observe(canvas);
-  document.fonts?.ready.then(resize); // the title's height changes once the font is in
+  document.fonts?.ready.then(resize); // the buttons' height changes once the font is in
 
-  // the loop, in seconds
-  const L = 12;
+  // the loop, in seconds: the token becomes the property, the property is split into tokens (the tokenization),
+  // the tokens come back together as the property, and the property folds back into the token
+  const L = 19.5;
   const clamp01 = v => Math.min(1, Math.max(0, v));
   const ease = x => { x = clamp01(x); return x * x * (3 - 2 * x); };
   const ramp = (t, a, b) => ease((t - a) / (b - a));
-  const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), v4 = new THREE.Vector3(), sc4 = new THREE.Vector3(), tmp = new THREE.Vector3();
+  const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), e4 = new THREE.Euler(), sc4 = new THREE.Vector3(), tmp = new THREE.Vector3();
   const ZERO = new THREE.Matrix4().makeScale(0, 0, 0), ORIGIN = new THREE.Vector3();
+  const SP = 0.55; // the cloud of 55 tokens stays inside the same band as the token and the palazzo
   const t0 = performance.now();
   let running = true, raf = 0, lost = false, first = true;
 
   function draw(now) {
     const time = (now - t0) / 1000, t = time % L;
-    const split = ramp(t, 2.6, 4.0), build = ramp(t, 3.9, 5.9);            // token -> tokens -> palazzo
-    const unbuild = ramp(t, 8.0, 9.6), gather = ramp(t, 9.5, 11.2);        // palazzo -> tokens -> token
-    const back = t >= 7.5;
-    const cs = back ? gather : 1 - split;
+    const form = ramp(t, 3.4, 6.2);       // token -> property
+    const frac = ramp(t, 8.0, 10.2);      // property -> 55 tokens
+    const regroup = ramp(t, 11.8, 14.0);  // tokens -> property
+    const collapse = ramp(t, 15.6, 17.8); // property -> token
+    const cs = t < 11 ? 1 - ramp(t, 3.3, 4.8) : ramp(t, 16.6, 18.0);
     coin.visible = cs > 0.002;
     coin.scale.setScalar(Math.max(cs, 0.0001));
-    coin.position.set(0, Math.sin(time * 0.8) * 0.04, 0);
-    coin.rotation.set(0.14 + Math.sin(time * 0.45) * 0.05, time * 2.1, 0); // always spinning
-    stage.rotation.y = Math.sin(time * 0.35) * 0.35 * (back ? 1 - gather : build);
-    const SP = 0.55; // the cloud of 55 tokens stays inside the same band as the token and the palazzo
+    coin.position.set(0, Math.sin(time * 0.7) * 0.04, 0);
+    coin.rotation.set(0.14 + Math.sin(time * 0.4) * 0.05, time * 1.5, 0); // always spinning
+    const building = t < 8 ? form : t < 15.6 ? 1 : 1 - collapse;
+    stage.rotation.y = Math.sin(time * 0.3) * 0.3 * building;
     let anyToken = false;
     for (let i = 0; i < N; i++) {
-      const pc = pieces[i];
-      const out = ease(split * 1.6 - (i / N) * 0.6);                        // leaves the token
-      const bi = ease(build * 1.9 - pc.row * 0.15);                         // lands in the palazzo, floor by floor
-      const ui = ease(unbuild * 1.7 - (4 - pc.row) * 0.12 - (pc.col / 10) * 0.08); // the top comes apart first
-      const gi = ease(gather * 1.6 - (i / N) * 0.6);                        // goes back into the token
-      const k = back ? 1 - ui : bi;                                         // how much of the palazzo piece is there
-      pc.g.visible = k > 0.002 && (back || split > 0.5);
-      if (pc.g.visible) {
-        pc.g.position.copy(pc.home); pc.g.position.y -= (1 - k) * 0.3;
-        pc.g.rotation.set(0, (1 - k) * 1.2, 0);
-        pc.g.scale.setScalar(pc.scale * k);
+      const pc = pieces[i], spot = tmp.copy(spread[i]).multiplyScalar(SP);
+      let k = 0, ts = 0;
+      const pos = pc.g.position;
+      if (t < 7.5) { // the property grows out of the token, floor by floor
+        k = ease(form * 1.9 - pc.row * 0.15); pos.lerpVectors(ORIGIN, pc.home, k);
+      } else if (t < 11) { // each piece becomes a token and drifts out, the top first
+        const u = ease(frac * 1.7 - (4 - pc.row) * 0.12 - (pc.col / 10) * 0.08);
+        k = 1 - u; pos.copy(pc.home); ts = 0.125 * u; spot.lerpVectors(pc.home, spot, u);
+      } else if (t < 15) { // the tokens fly back to their place and turn into the property again
+        const u = ease(regroup * 1.9 - pc.row * 0.15);
+        k = u; pos.copy(pc.home); ts = 0.125 * (1 - u); spot.lerp(pc.home, u);
+      } else { // the property folds back into the token
+        const u = ease(collapse * 1.6 - ((4 - pc.row) * 11 + pc.col) / N * 0.6);
+        k = 1 - u; pos.lerpVectors(pc.home, ORIGIN, u);
       }
-      let ts, from, to, u;
-      if (!back) { ts = 0.125 * out * (1 - bi); if (out < 1) { from = ORIGIN; to = v4.copy(spread[i]).multiplyScalar(SP); u = out; } else { from = tmp.copy(spread[i]).multiplyScalar(SP); to = pc.home; u = bi; } }
-      else { ts = 0.125 * ui * (1 - gi); if (gi <= 0) { from = pc.home; to = v4.copy(spread[i]).multiplyScalar(SP); u = ui; } else { from = tmp.copy(spread[i]).multiplyScalar(SP); to = ORIGIN; u = gi; } }
+      pc.g.visible = k > 0.002;
+      if (pc.g.visible) { pc.g.rotation.set(0, (1 - k) * 1.2, 0); pc.g.scale.setScalar(pc.scale * k); }
       if (ts < 0.002) { tokens.setMatrixAt(i, ZERO); continue; }
       anyToken = true;
-      const p = from === tmp ? tmp.lerp(to, u) : v4.lerpVectors(from, to, u);
-      e4.set(0.2, time * 1.5 + i * 0.61, 0); q4.setFromEuler(e4); sc4.setScalar(ts);
-      m4.compose(p, q4, sc4); tokens.setMatrixAt(i, m4);
+      e4.set(0.2, time * 1.3 + i * 0.61, 0); q4.setFromEuler(e4); sc4.setScalar(ts);
+      m4.compose(spot, q4, sc4); tokens.setMatrixAt(i, m4);
     }
     tokens.visible = anyToken;
     tokens.instanceMatrix.needsUpdate = true;

@@ -153,7 +153,6 @@ export const COPY = {
     eyebrow: 'Waitlist',
     headline: 'Real estate, <em>shared.</em>',
     lead: 'Myntas splits income-producing property into digital shares. Join the waitlist and be the first to know when we open.',
-    landingLead: 'Income-producing property, split into digital shares.',
     btnLearn: 'Learn about Myntas',
     btnJoin: 'Join the waitlist',
     // waitlist perks: early access and the collector card, the same for everyone. Never a price, discount or other
