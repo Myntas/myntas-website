@@ -910,3 +910,56 @@ label.jmore { padding: 0; background: none; gap: 0.35rem; }
 .jb-cls { font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #d0b677; }
 .jreq { color: var(--gold-dark); font-weight: 600; }
 .jcard[data-tier="epic"] .jcard-back > img { filter: brightness(0.35) sepia(0.6); }
+
+/* /join landing (mobile first): full-screen looping token story with two big buttons at the bottom.
+   The canvas draws the cream and the skyline itself; the story fits the band between the logo and the title. */
+.jl-body { margin: 0; background: var(--cream); }
+.jl-body.jl-locked { overflow: hidden; }
+.jl { position: relative; height: 100vh; height: 100svh; min-height: 540px; overflow: hidden; background: var(--cream) url(/assets/img/skyline.jpg) center bottom / cover no-repeat; }
+.jl-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.6s; }
+.jl-stage.ready { opacity: 1; }
+.jl-top { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; justify-content: center; padding: max(1rem, env(safe-area-inset-top)) 1rem 0; }
+.jl-brand img { display: block; width: 128px; height: auto; }
+.jl-fallback { position: absolute; left: 50%; top: 30%; width: min(52vw, 15rem); height: auto; translate: -50% -50%; opacity: 0; transition: opacity 0.5s; animation: jl-spin 3s linear infinite; pointer-events: none; }
+.no3d .jl-fallback { opacity: 1; }
+@keyframes jl-spin { from { transform: perspective(900px) rotateY(0deg); } to { transform: perspective(900px) rotateY(360deg); } }
+.jl-bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; justify-items: center; gap: 0.6rem; padding: 2.5rem 1rem max(1rem, env(safe-area-inset-bottom)); text-align: center; background: linear-gradient(rgba(247, 241, 229, 0), rgba(247, 241, 229, 0.92) 30%); }
+.jl-title { margin: 0; font-size: clamp(2rem, 1.4rem + 3vw, 3.4rem); line-height: 1.05; color: var(--brown); letter-spacing: -0.02em; }
+.jl-title em { color: var(--gold); }
+.jl-lead { margin: 0; max-width: 26rem; font-size: 1rem; line-height: 1.45; color: var(--text); }
+.jl-actions { display: grid; gap: 0.6rem; width: 100%; max-width: 26rem; margin-top: 0.4rem; }
+.jl-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; width: 100%; min-height: 3.5rem; padding: 0.9rem 1.4rem; border-radius: 999px; font-size: 1.0625rem; font-weight: 600; }
+.jl-learn { background: rgba(255, 253, 248, 0.85); border: 1.5px solid var(--brown); color: var(--brown); }
+.jl-learn svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
+.jl-learn:hover { background: var(--brown); color: var(--cream); }
+.jl-legal { margin: 0.3rem 0 0; max-width: 34rem; font-size: 0.6875rem; line-height: 1.4; color: var(--muted); }
+.jl-legal a { color: var(--gold-dark); }
+
+/* dialogs: on phones a full-screen sheet that slides up; on wider screens a centred panel over a dim backdrop */
+.jl-sheet, .jl-video { position: fixed; inset: 0; z-index: 50; background: var(--cream); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; transform: translateY(24px); opacity: 0; transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.25s; }
+.jl-sheet[hidden], .jl-video[hidden] { display: none; }
+.jl-sheet.in, .jl-video.in { transform: none; opacity: 1; }
+.jl-sheet-in { position: relative; display: grid; gap: 1rem; padding: max(3.4rem, calc(env(safe-area-inset-top) + 3rem)) 1rem max(1.5rem, env(safe-area-inset-bottom)); }
+.jl-close { position: absolute; top: max(0.75rem, env(safe-area-inset-top)); right: 0.75rem; z-index: 3; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%; background: rgba(59, 45, 25, 0.08); color: var(--brown); font-size: 1.75rem; line-height: 1; cursor: pointer; }
+.jl-close:hover { background: rgba(59, 45, 25, 0.16); }
+.jl-sheet .join-card { grid-column: auto; grid-row: auto; padding: 1.25rem; border-radius: 1.25rem; box-shadow: none; }
+.jl-sheet .join-perks { max-width: none; }
+.jl-sheet .join-foot { border-top: 0; padding: 0 0.25rem; }
+.jl-sheet a { color: var(--gold-dark); }
+.jl-sheet-in:focus { outline: none; }
+.jl-video { background: #1c150b; }
+.jl-video-in { position: relative; min-height: 100%; box-sizing: border-box; display: grid; align-content: center; justify-items: center; gap: 1.25rem; padding: max(3.5rem, calc(env(safe-area-inset-top) + 3rem)) 0.75rem max(1.25rem, env(safe-area-inset-bottom)); }
+.jl-video .jl-close { background: rgba(247, 241, 229, 0.15); color: var(--cream); }
+.jl-video .join-media { width: 100%; max-width: 64rem; border: 0; border-radius: 1rem; }
+.jl-video .jl-btn { max-width: 22rem; }
+@media (min-width: 700px) {
+  .jl-brand img { width: 160px; }
+  .jl-bottom { padding-bottom: max(1.75rem, env(safe-area-inset-bottom)); }
+  .jl-actions { grid-template-columns: 1fr 1fr; max-width: 36rem; }
+  .jl-fallback { width: 16rem; top: 34%; }
+  .jl-sheet { background: rgba(28, 21, 11, 0.55); display: grid; place-items: start center; padding: 4vh 1rem; box-sizing: border-box; }
+  .jl-sheet[hidden] { display: none; }
+  .jl-sheet-in { width: min(100%, 36rem); padding: 3.25rem 1.5rem 1.5rem; border-radius: 1.5rem; background: var(--cream); box-shadow: 0 30px 80px rgba(28, 21, 11, 0.35); }
+  .jl-video-in { padding-inline: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) { .jl-fallback { animation: none; } .jl-sheet, .jl-video { transition: none; } }

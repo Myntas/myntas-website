@@ -27,31 +27,43 @@
 <script type="importmap">{"imports":{"three":"/assets/vendor/three/three.module.min.js"}}</script>
 <script type="module" src="/assets/js/join.js"></script>
 </head>
-<body data-page="join">
-<header class="wrap join-top">
-  <div class="inner"><a class="join-brand" href="/en/"><img src="/assets/img/myntas-logo.png" alt="Myntas" width="210" height="72"></a></div>
-</header>
-<main id="main" class="wrap">
-  <div class="inner join">
-    <section class="join-hero" aria-labelledby="joinH">
-      <div class="eyebrow" data-c="eyebrow"></div>
-      <h1 id="joinH" data-c="headline"></h1>
-      <p class="join-lead" data-c="lead"></p>
-      <div class="join-perks"><p data-c="perksTitle"></p><ul data-c="perks"></ul><small data-c="perksNote"></small></div>
-    </section>
-    <section class="join-card" aria-labelledby="formT">
+<body data-page="join" class="jl-body">
+<!-- landing: the token story on a loop and two buttons. The form opens in a sheet (#join), the intro video in a player -->
+<main class="jl" id="main">
+  <header class="jl-top"><a class="jl-brand" href="/en/"><img src="/assets/img/myntas-logo.png" alt="Myntas" width="210" height="72"></a></header>
+  <canvas id="stage" class="jl-stage" aria-hidden="true"></canvas>
+  <img class="jl-fallback" src="/assets/img/join-token-glass.webp" alt="" width="471" height="522">
+  <div class="jl-bottom">
+    <h1 class="jl-title" data-c="headline"></h1>
+    <p class="jl-lead" data-c="landingLead"></p>
+    <div class="jl-actions">
+      <button type="button" class="btn jl-btn jl-learn" id="openVideo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-c="btnLearn"></span></button>
+      <button type="button" class="btn primary jl-btn jl-join" id="openJoin"><span data-c="btnJoin"></span></button>
+    </div>
+    <p class="jl-legal"><span data-c="disclaimer"></span> <a data-c="privacyLink" data-href="privacy"></a></p>
+  </div>
+</main>
+<div class="jl-sheet" id="joinSheet" role="dialog" aria-modal="true" aria-labelledby="formT" hidden>
+  <div class="jl-sheet-in" tabindex="-1">
+    <button type="button" class="jl-close" data-close aria-label="Close">&times;</button>
+    <div class="join-perks"><p data-c="perksTitle"></p><ul data-c="perks"></ul><small data-c="perksNote"></small></div>
+    <section class="join-card">
       <div id="joinBox">
         <noscript><p class="fallback-msg">Please enable JavaScript to join, or write to us at <a href="mailto:info@myntas.com">info@myntas.com</a>.</p></noscript>
       </div>
     </section>
-    <figure class="join-media" id="teaser"></figure>
+    <footer class="join-foot">
+      <p data-c="disclaimer"></p>
+      <p><span data-c="company"></span> · <a href="mailto:info@myntas.com" data-c="contact"></a> · <a data-c="privacyLink" data-href="privacy"></a></p>
+    </footer>
   </div>
-</main>
-<footer class="wrap join-foot">
-  <div class="inner">
-    <p data-c="disclaimer"></p>
-    <p><span data-c="company"></span> · <a href="mailto:info@myntas.com" data-c="contact"></a> · <a data-c="privacyLink" data-href="privacy"></a></p>
+</div>
+<div class="jl-video" id="videoBox" role="dialog" aria-modal="true" aria-label="Myntas intro video" hidden>
+  <div class="jl-video-in">
+    <button type="button" class="jl-close" data-close aria-label="Close">&times;</button>
+    <figure class="join-media" id="introVideo"></figure>
+    <button type="button" class="btn primary jl-btn" id="videoJoin"><span data-c="btnJoin"></span></button>
   </div>
-</footer>
+</div>
 </body>
 </html>

@@ -25,7 +25,8 @@ See `CLAUDE.md` for the structure, editing rules and the launch checklist.
 
 ## Waitlist page `/join`
 
-A single page for events (link or QR code): sign-up form, Myntas intro video after signup, leads saved in Notion ("Richieste sito Myntas", Tipo "Waitlist") and/or Brevo with
+A single page for events (link or QR code): a full-screen landing with the looping 3D token story and two buttons
+(intro video, join), the sign-up form in a sheet (`/join/#join` opens it directly), Myntas intro video after signup, leads saved in Notion ("Richieste sito Myntas", Tipo "Waitlist") and/or Brevo with
 double opt-in, with a lead score. English. Files:
 
 - `public/join/copy.js`: **all the copy and settings** (texts, Turnstile site key, video files, links). Edit here, and send this file to MFC / legal for review.
