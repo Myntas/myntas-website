@@ -30,17 +30,15 @@
 <body data-page="join" class="jl-body">
 <!-- landing: the token story on a loop and two buttons. The form opens in a sheet (#join), the intro video in a player -->
 <main class="jl" id="main">
-  <header class="jl-top"><a class="jl-brand" href="/en/"><img src="/assets/img/myntas-logo.png" alt="Myntas" width="210" height="72"></a></header>
+  <header class="jl-top"><a class="jl-brand" href="/en/"><img src="/assets/img/myntas-wordmark.png" alt="Myntas" width="199" height="53"></a></header>
   <canvas id="stage" class="jl-stage" aria-hidden="true"></canvas>
   <img class="jl-fallback" src="/assets/img/join-token-glass.webp" alt="" width="471" height="522">
   <div class="jl-bottom">
-    <h1 class="jl-title" data-c="headline"></h1>
-    <p class="jl-lead" data-c="landingLead"></p>
+    <h1 class="visually-hidden" data-c="title"></h1>
     <div class="jl-actions">
       <button type="button" class="btn jl-btn jl-learn" id="openVideo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-c="btnLearn"></span></button>
       <button type="button" class="btn primary jl-btn jl-join" id="openJoin"><span data-c="btnJoin"></span></button>
     </div>
-    <p class="jl-legal"><span data-c="disclaimer"></span> <a data-c="privacyLink" data-href="privacy"></a></p>
   </div>
 </main>
 <div class="jl-sheet" id="joinSheet" role="dialog" aria-modal="true" aria-labelledby="formT" hidden>

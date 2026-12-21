@@ -56,8 +56,8 @@ function landing() {
   if (!sheet || !vbox) return;
   let stage = null;
   if (canvas && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const top = document.querySelector('.jl-top'), title = document.querySelector('.jl-title');
-    const area = () => { const c = canvas.getBoundingClientRect(); return { top: top.getBoundingClientRect().bottom - c.top + 12, bottom: title.getBoundingClientRect().top - c.top - 12 }; };
+    const top = document.querySelector('.jl-top'), btns = document.querySelector('.jl-actions');
+    const area = () => { const c = canvas.getBoundingClientRect(); return { top: top.getBoundingClientRect().bottom - c.top + 12, bottom: btns.getBoundingClientRect().top - c.top - 16 }; };
     import('/assets/js/join-stage.js').then(m => m.mountStage(canvas, area)).then(s => { stage = s; if (open) s.pause(); })
       .catch(e => { console.error(e); document.documentElement.classList.add('no3d'); });
   } else document.documentElement.classList.add('no3d');
